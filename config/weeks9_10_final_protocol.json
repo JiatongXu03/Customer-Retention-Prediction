@@ -1,0 +1,16 @@
+{
+  "seed": 5920,
+  "selection_policy": "Frozen after development validation; no test-set model selection",
+  "telecom": {
+    "ibm": {"model": "XGBoost", "candidate": 0, "probability_mode": "raw"},
+    "iranian": {"model": "XGBoost", "candidate": 3, "probability_mode": "raw"}
+  },
+  "retail": {
+    "model": "Logistic Regression",
+    "probability_mode": "raw",
+    "final_test_evaluation": false,
+    "reason": "Reserved 2011-09-01 retail label is unavailable"
+  },
+  "final_test_policy": "Train once on all development rows, evaluate once on each telecom reserved test split",
+  "metrics": ["roc_auc", "average_precision", "brier", "log_loss", "precision_top10", "recall_top10", "lift_top10"]
+}

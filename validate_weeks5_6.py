@@ -1,4 +1,4 @@
-"""Independent reconciliation of saved predictions, boundaries and model comparisons."""
+"""Check Weeks 5–6 predictions and metrics."""
 from pathlib import Path
 import json
 import sys

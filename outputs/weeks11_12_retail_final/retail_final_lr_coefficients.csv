@@ -1,0 +1,8 @@
+feature,coefficient
+numeric__recency_days,-0.01683225446352808
+numeric__frequency_180d,0.14805131277053205
+numeric__gross_spend_180d,-0.25159833132779363
+numeric__unique_products_180d,-0.10808148361431082
+numeric__frequency_recent90d,-0.694209278143448
+numeric__frequency_previous90d,-0.46353818364738786
+numeric__observed_purchase_span_days,-0.09608388720850075

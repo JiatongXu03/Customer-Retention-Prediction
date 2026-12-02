@@ -1,4 +1,4 @@
-"""Development-only nested XGBoost evaluation; run via run_weeks5_6.py."""
+"""Nested XGBoost evaluation on development data."""
 import json
 import hashlib
 import platform

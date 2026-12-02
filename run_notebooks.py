@@ -1,8 +1,4 @@
-"""Execute standard Python notebook cells sequentially, without a Jupyter kernel.
-
-Only for trusted notebooks in this project. Outputs are genuine stdout/figures.
-The same .ipynb files can also be opened and run normally in Jupyter/VS Code.
-"""
+"""Run the project notebooks cell by cell without a Jupyter kernel."""
 from pathlib import Path
 import base64, contextlib, io, json, os, sys, time, traceback
 import matplotlib

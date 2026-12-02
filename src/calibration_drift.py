@@ -1,4 +1,4 @@
-"""Weeks 7–8: training-only cross-fit calibration and development retail drift."""
+"""Weeks 7–8 calibration and retail drift analysis."""
 import hashlib
 import json
 import platform
@@ -35,7 +35,7 @@ def calibrate(method, calibration_p, calibration_y, p, cfg):
 
 
 def psi(reference, current):
-    """Reference-quantile PSI; constant reference uses a central point bin."""
+    """PSI using deciles of the reference distribution."""
     reference, current = np.asarray(reference), np.asarray(current)
     cuts = np.unique(np.quantile(reference, np.arange(.1, 1, .1)))
     if np.min(reference) == np.max(reference):

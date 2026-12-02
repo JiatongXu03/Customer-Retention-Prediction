@@ -1,4 +1,4 @@
-"""Reconcile saved metrics, frozen validation coverage and calibration boundaries."""
+"""Check Weeks 7–8 metrics and calibration splits."""
 import json
 import sys
 from pathlib import Path

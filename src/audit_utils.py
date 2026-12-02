@@ -30,7 +30,7 @@ def load_telecom(root):
 
 def load_retail(root):
     sheets=pd.read_excel(root/'data/raw/online_retail_ii.xlsx',sheet_name=None)
-    # Keep source columns for provenance, but exclude them from duplicate detection.
+    # Ignore source columns when finding duplicates.
     out=[]
     for name,df in sheets.items():
         df['source_sheet']=name
@@ -67,8 +67,7 @@ def telecom_splits(ibm,iran,seed=5920):
             a,b=train_test_split(np.arange(len(df)),test_size=.2,stratify=y,random_state=seed)
             groups=df.customerID.astype(str).to_numpy()
         else:
-            # No verified customer ID exists: group identical candidate predictor profiles.
-            # Exclude the uncertain Status and formula-derived Customer Value from primary X.
+            # No customer ID: group identical profiles; Status and Customer Value are excluded.
             cols=[c for c in df if c not in ['Churn','Status','Customer Value']]
             groups=pd.util.hash_pandas_object(df[cols],index=False).astype(str).to_numpy()
             a,b=next(StratifiedGroupKFold(n_splits=5,shuffle=True,random_state=seed).split(df,y,groups))
@@ -91,5 +90,5 @@ def cohort(valid,cutoff,lookback=180,horizon=90):
     X['cutoff']=cutoff.isoformat();X['lookback_start']=start.isoformat();X['label_end_exclusive']=end.isoformat()
     assert X.index.is_unique and X.recency_days.gt(0).all() and X.recency_days.le(lookback).all()
     assert set(X[label].unique()).issubset({0,1})
-    # last_purchase is audit metadata; future outcomes are never model features.
+    # last_purchase is kept for auditing, not as a feature.
     return X.reset_index()

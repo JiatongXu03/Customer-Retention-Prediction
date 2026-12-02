@@ -1,0 +1,43 @@
+dataset,x,series,n,rate
+ibm,0-6,Month-to-month,1140,0.5517543859649123
+ibm,0-6,One year,33,0.09090909090909091
+ibm,0-6,Two year,21,0.0
+ibm,7-12,Month-to-month,451,0.42350332594235035
+ibm,7-12,One year,63,0.07936507936507936
+ibm,7-12,Two year,31,0.0
+ibm,13-24,Month-to-month,621,0.3607085346215781
+ibm,13-24,One year,159,0.0880503144654088
+ibm,13-24,Two year,69,0.0
+ibm,25-36,Month-to-month,400,0.3225
+ibm,25-36,One year,197,0.06091370558375635
+ibm,25-36,Two year,80,0.025
+ibm,37-48,Month-to-month,243,0.3497942386831276
+ibm,37-48,One year,207,0.14492753623188406
+ibm,37-48,Two year,152,0.02631578947368421
+ibm,49-60,Month-to-month,182,0.2967032967032967
+ibm,49-60,One year,255,0.13333333333333333
+ibm,49-60,Two year,226,0.030973451327433628
+ibm,61-72,Month-to-month,89,0.21348314606741572
+ibm,61-72,One year,248,0.11290322580645161
+ibm,61-72,Two year,767,0.03259452411994785
+iranian,Q1 (low),Complaint filed,46,1.0
+iranian,Q1 (low),No complaint,459,0.31808278867102396
+iranian,Q2,Complaint filed,44,0.9772727272727273
+iranian,Q2,No complaint,460,0.1
+iranian,Q3,Complaint filed,76,0.8289473684210527
+iranian,Q3,No complaint,428,0.053738317757009345
+iranian,Q4,Complaint filed,12,0.5833333333333334
+iranian,Q4,No complaint,492,0.046747967479674794
+iranian,Q5 (high),Complaint filed,12,0.0
+iranian,Q5 (high),No complaint,492,0.0
+retail,0,Recency 91-180d,4510,0.6844789356984479
+retail,1,Recency 0-30d,2061,0.6011644832605532
+retail,1,Recency 31-90d,3911,0.5822040398874968
+retail,2,Recency 0-30d,1382,0.3748191027496382
+retail,2,Recency 31-90d,873,0.3722794959908362
+retail,3,Recency 0-30d,753,0.21912350597609562
+retail,3,Recency 31-90d,257,0.33073929961089493
+retail,4,Recency 0-30d,416,0.1658653846153846
+retail,4,Recency 31-90d,75,0.26666666666666666
+retail,5+,Recency 0-30d,709,0.06346967559943582
+retail,5+,Recency 31-90d,40,0.125

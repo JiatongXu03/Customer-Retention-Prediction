@@ -1,4 +1,4 @@
-"""Download source bytes, preserve hashes, and extract only known dataset members."""
+"""Download the raw datasets and check their hashes."""
 from pathlib import Path
 import concurrent.futures, datetime, hashlib, json, shutil, urllib.request, zipfile
 

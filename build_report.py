@@ -1,4 +1,4 @@
-"""Build the self-contained English first-progress report from executed outputs."""
+"""Build the first progress report from saved outputs."""
 from pathlib import Path
 import base64,html,json,re,platform
 import pandas as pd
@@ -158,7 +158,7 @@ html_report=f'''<!doctype html>
 <footer class="footer">INFO 5920 · First Progress Report · Weeks 1–4 scope &nbsp;|&nbsp; Jiatong Xu & Zhiming Zhang<br>Self-contained HTML · Charts embedded · No external scripts or data requests</footer>
 </main><script>window.addEventListener('beforeprint',()=>document.querySelectorAll('details').forEach(d=>d.open=true));</script></body></html>'''
 (ROOT/'reports/First_Progress_Report.html').write_text(html_report,encoding='utf-8')
-# Browser-readable notebook companions retain the actual saved outputs.
+# HTML previews of the notebooks.
 def render_md(s):
     lines=[]
     for l in s.splitlines():

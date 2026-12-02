@@ -1,4 +1,4 @@
-"""Run development-only calibration, drift analysis, validation and figures."""
+"""Run the Weeks 7–8 calibration and drift analysis."""
 from pathlib import Path
 import sys
 ROOT = Path(__file__).resolve().parent

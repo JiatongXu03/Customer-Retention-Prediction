@@ -1,4 +1,4 @@
-"""Generate an offline TA report from saved, verified experiment outputs."""
+"""Build the Weeks 5–6 report from saved outputs."""
 from pathlib import Path
 import os
 os.environ.setdefault('MPLCONFIGDIR',str(Path(__file__).resolve().parent/'.mplconfig'))

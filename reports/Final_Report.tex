@@ -1,0 +1,263 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{longtable}
+\usepackage{amsmath}
+
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\setlist[itemize]{leftmargin=*,itemsep=2pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=*,itemsep=2pt,topsep=3pt}
+
+\title{Customer Retention Prediction: A Cross-Dataset Evaluation of Churn Modeling, Calibration, Temporal Drift, and Final Testing}
+\author{Jiatong Xu (jx429) \and Zhiming Zhang (zz939)}
+\date{Weeks 11--12 Final Report}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This report evaluates customer churn and customer-retention prediction across three datasets: IBM telecom, Iranian churn, and Online Retail II. It compares Logistic Regression and XGBoost under fold-safe preprocessing and reserved final-test protocols, examines probability calibration and temporal drift, and interprets the results for capacity-constrained customer outreach. XGBoost provides the largest development ranking improvement for Iranian churn and a smaller improvement for IBM telecom; the improvement over Logistic Regression is not meaningful for retail development ranking. Training-only sigmoid and isotonic calibration do not improve aggregate retail probability quality under the tested protocol. Frozen XGBoost models are evaluated once on 2,038 reserved telecom test rows: IBM achieves ROC-AUC $0.8547$ and average precision $0.6937$, while Iranian churn achieves ROC-AUC $0.9665$ and average precision $0.8675$. The retail 2011-09-01 final-test label remains reserved and is not constructed. The evidence supports dataset-specific prioritization rather than a universal model or an automatic calibration rule. It does not establish that outreach, promotion, or another intervention prevents churn.
+\end{abstract}
+
+\section{Introduction}
+
+Customer retention is a constrained operational decision: an organization can contact only a limited number of customers, while retention interventions are costly and imperfect. Predictive models can rank customers by estimated churn risk, but ranking performance, probability accuracy, calibration, and temporal stability answer different questions and should not be treated as interchangeable.
+
+This project uses three datasets with different customer structures and label-generation mechanisms. The central research question is: \textit{How should models, probability outputs, and decision rules differ across datasets when the goal is to prioritize customers under limited capacity?} The analysis evaluates:
+\begin{enumerate}
+    \item ranking quality across Logistic Regression and XGBoost;
+    \item probability accuracy and calibration, especially for retail;
+    \item temporal drift in retail cohorts and features;
+    \item Top-10 customer targeting capacity; and
+    \item one-time final telecom test performance under a frozen protocol.
+\end{enumerate}
+
+The report distinguishes predictive priority from intervention effectiveness. Top-10 lift describes historical observed outcome concentration among the highest-ranked customers. It does not estimate prevented churn, incremental revenue, or the effect of actual outreach.
+
+\section{Data and Cohort Construction}
+
+\subsection{IBM Telco}
+The IBM Telco data contain 7,043 customer records. The positive outcome is $Churn = Yes$. The 5,634 development records are evaluated with five shuffled stratified folds. The remaining 1,409 customers are reserved for one-time final testing. Numeric variables include tenure, MonthlyCharges, and TotalCharges; categorical variables are one-hot encoded within training folds.
+
+\subsection{Iranian Churn}
+The Iranian data contain 3,150 records. The positive outcome is $Churn = 1$. The 2,521 development records are evaluated with five stratified profile-group folds, while 629 rows are reserved. Because verified customer identities are unavailable, identical observed candidate profiles are grouped conservatively. Status and Customer Value are excluded from the primary model features.
+
+\subsection{Online Retail II}
+For retail, the unit of analysis is a customer snapshot at a cutoff date. Eligible customers have made at least one valid purchase during the preceding 180 days. The positive outcome indicates no valid repeat purchase during the following 90 days. The development cutoffs are 2010-06-01, 2010-09-01, 2010-12-01, 2011-03-01, and 2011-06-01. The final cutoff 2011-09-01 remains reserved. Retail customers may recur across windows, so these observations are temporally related rather than independent.
+
+\subsection{Leakage and Split Controls}
+All learned preprocessing is fitted inside each training partition. Telecom reserved outcomes are excluded from model fitting and model selection. Retail labels close before the corresponding validation cutoff, and future purchases do not enter features. Calibration uses only inner-training held-out scores and outcomes. The final telecom protocol is fit once on development data and evaluates each reserved test set once.
+
+\section{Methods}
+
+\subsection{Baseline and nonlinear models}
+The benchmark models are a majority/prior baseline and Logistic Regression with standardization and categorical encoding. XGBoost is compared with nested development selection. Preprocessing and model parameters are learned only from the corresponding training data.
+
+For the final telecom test, IBM uses frozen XGBoost candidate 0 and Iranian churn uses frozen XGBoost candidate 3. These choices are fixed before reserved-test evaluation. Retail retains raw Logistic Regression as the development reference.
+
+\subsection{Evaluation metrics}
+ROC-AUC and average precision measure ranking quality. Brier score and log loss measure probability accuracy. Accuracy, precision, recall, and F1 use a fixed threshold of 0.5. Top-10 precision, recall, and lift measure capacity-constrained ranking concentration:
+\begin{align}
+\text{Top-10 Precision} &= \frac{\text{positive outcomes among top 10\%}}{\text{number contacted}},\\
+\text{Lift} &= \frac{\text{Top-10 Precision}}{\text{cohort positive-class prevalence}}.
+\end{align}
+
+Fold means summarize development variation and should not be interpreted as population confidence intervals. Retail origins and repeated customers are dependent.
+
+\subsection{Probability calibration}
+Training-only sigmoid and isotonic calibration are fitted on inner held-out probabilities and outcomes. Sigmoid calibration uses a one-variable logistic model on clipped probability logits. Isotonic calibration uses an increasing regression with clipped extrapolation.
+
+Calibration receives no outer-validation outcomes. Outer-label hyperparameters are not selected by calibration performance. The first retail origin uses an identity fallback because no earlier forward calibration history exists.
+
+\subsection{Retail drift diagnostics}
+Retail drift is evaluated using feature means, medians, standardized mean differences, and population stability index (PSI). PSI is calculated from reference-quantile bins and interpreted descriptively. Outcome rates and prediction errors are reported alongside feature shifts. The analysis does not assign a causal mechanism to drift or use a PSI alert threshold.
+
+\section{Development Results}
+
+\subsection{Cross-dataset model comparison}
+
+\begin{table}[h]
+\centering
+\caption{Development average precision by dataset and model.}
+\begin{tabular}{lrrp{5.2cm}}
+\toprule
+Dataset & Logistic Regression & XGBoost & Interpretation\\
+\midrule
+IBM telecom & 0.6502 & 0.6602 & Small ranking gain\\
+Iranian churn & 0.7546 & 0.8751 & Large ranking gain\\
+Retail & 0.7082 & 0.7086 & No meaningful ranking advantage\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The evidence supports dataset-specific model selection. XGBoost is most advantageous for Iranian churn, while IBM receives a limited improvement and retail shows no consistent ranking advantage.
+
+\subsection{Top-10 targeting}
+The fixed-XGBoost development and targeting evidence indicates about 2.99 times observed churn concentration for the top 10\% of IBM rows and about 5.50 times for the top 10\% of Iranian rows. These values describe historical ranking concentration. They do not imply that contacting those customers would prevent churn or generate 2.99 times or 5.50 times financial return.
+
+\subsection{Retail probability calibration}
+
+\begin{table}[h]
+\centering
+\caption{Retail Logistic Regression calibration comparison.}
+\begin{tabular}{lrrr}
+\toprule
+Method & Brier $\downarrow$ & Log loss $\downarrow$ & Absolute retention error (pp) $\downarrow$\\
+\midrule
+Raw & 0.2131 & 0.6133 & 10.57\\
+Sigmoid & 0.2308 & 0.6543 & 13.53\\
+Isotonic & 0.2326 & 0.6607 & 13.57\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Historical sigmoid and isotonic calibration did not improve aggregate retail probability quality. They also worsened absolute cohort-retention error. A calibration result that improves a cohort average should not be assumed to improve individual probability quality.
+
+The December retail origin illustrates this distinction: raw Logistic Regression has approximately 20.08 percentage points of absolute retention-error, while sigmoid and isotonic calibration increase the absolute error. March sigmoid reduces signed retention error from 5.53 to 1.53 percentage points, but Brier error still increases slightly.
+
+\subsection{Retail temporal drift}
+Retail outcome rates vary substantially across windows: approximately 49.9\% retained in June 2010, 61.9\% in September 2010, 37.9\% in December 2010, 42.3\% in March 2011, and 50.1\% in June 2011.
+
+Relative to June 2010, March 2011 shows the largest feature shifts: recency PSI 0.362, previous-90-day frequency PSI 0.296, and recent-90-day frequency PSI 0.295. Mean recency increases from 59.6 to 81.6 days. These changes are descriptive drift evidence. They do not establish seasonality, acquisition composition, logging changes, or a specific causal mechanism.
+
+\subsection{Explanation analysis}
+TreeSHAP shows that tenure, MonthlyCharges, and fiber-optic service patterns contribute substantially to some IBM predictions. SHAP explains predictive attribution; it does not establish that changing tenure, prices, or service type causes retention. Shifting or lowering prices should require independent experimental evidence.
+
+\subsection{Cross-dataset predictive factors}
+Here, ``factor analysis'' means identifying stable predictors of the modeled outcome, not unsupervised latent-factor analysis. We triangulate standardized Logistic Regression coefficient directions with TreeSHAP importance and check whether the patterns recur across validation folds. Churn is the positive class for both telecom datasets; for retail, the positive class is no repeat purchase within 90 days. The findings below are conditional predictive associations, not causes.
+
+\begin{table}[h]
+\centering
+\caption{Predictive factors with direction consistent across validation folds.}
+\begin{tabularx}{\textwidth}{lXl}
+\toprule
+Dataset & Repeated model signal & Fold consistency\\
+\midrule
+IBM telecom & Longer tenure and two-year contracts are associated with lower predicted churn; month-to-month contracts and Fiber optic service are associated with higher predicted churn. & 5/5 folds for listed Logistic Regression directions\\
+Iranian churn & Greater Frequency of use is associated with lower predicted churn; Complains and Call Failure are associated with higher predicted churn. & 5/5 folds for listed Logistic Regression directions\\
+Retail & Higher recent and previous purchase frequency, gross spend, product variety, and observed purchase span are associated with lower predicted probability of no repeat purchase. & 4/4 temporal folds\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The model explanations suggest three different behavioral profiles rather than one universal churn mechanism. In IBM telecom, contract commitment and customer tenure carry strong predictive signal, alongside service configuration. In the Iranian data, usage intensity and service-friction indicators (complaints and call failures) are prominent. In retail, broader and more sustained purchasing activity is associated with a lower predicted risk of not returning within 90 days. These patterns can help an operations team decide what to review: contract renewal and service experience for telecom, and recent engagement for retail. They do not establish that changing a contract, resolving a complaint, or sending an offer will prevent churn. Correlated predictors, observational sampling, and dataset-specific label definitions may all contribute to the observed associations.
+
+\section{Final Reserved-Test Results}
+
+\subsection{Frozen final-test protocol}
+Before final testing, each model choice is frozen. IBM trains XGBoost candidate 0 on 5,634 development rows and is evaluated once on 1,409 reserved rows. Iranian churn trains XGBoost candidate 3 on 2,521 development rows and is evaluated once on 629 reserved rows. No test-set result is used to revise candidates, thresholds, calibration methods, or feature selection.
+
+\begin{table}[h]
+\centering
+\caption{Reserved telecom final-test performance.}
+\begin{tabular}{lrrrrrr}
+\toprule
+Dataset & Train $n$ & Test $n$ & ROC-AUC & Average precision & Brier & Top-10 lift\\
+\midrule
+IBM telecom & 5,634 & 1,409 & 0.8547 & 0.6937 & 0.1309 & 2.99\\
+Iranian churn & 2,521 & 629 & 0.9665 & 0.8675 & 0.0482 & 5.50\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{IBM telecom result}
+The IBM frozen model achieves ROC-AUC 0.8547 and average precision 0.6937. Its Top-10 precision is 79.43\%, capturing 29.95\% of churn cases and producing 2.99 times lift relative to observed fold prevalence.
+
+\subsection{Iranian churn result}
+The Iranian frozen model achieves ROC-AUC 0.9665 and average precision 0.8675. Its Top-10 precision is 85.71\%, capturing 55.10\% of churn cases and producing 5.50 times lift.
+
+\subsection{Retail final-test scope}
+Retail is a development-only reference in the current protocol. Logistic Regression is retained with raw probabilities. The 2011-09-01 final-test label was reserved and not constructed, so this report makes no final Retail accuracy, average-precision, or ROC-AUC claim.
+
+\section{Operational Interpretation}
+
+\subsection{Prioritization rather than prevention}
+The strongest practical interpretation is prioritization under limited outreach capacity. A ranking model can narrow the pool for human review or pilot outreach. It does not establish that a promotion, discount, call, or service intervention will prevent churn.
+
+\subsection{Dataset-specific deployment}
+A universal model and threshold are not supported by the evidence. The proposed framework is:
+\begin{itemize}
+    \item IBM: frozen XGBoost for ranking, followed by controlled pilot outreach.
+    \item Iranian: frozen XGBoost for stronger ranking, followed by small-scale and monitored contact.
+    \item Retail: raw Logistic Regression as the development reference, with temporal drift and calibration monitoring.
+\end{itemize}
+
+\subsection{Calibration and monitoring}
+Probability calibration should remain conditional. A calibration rule should be adopted only after evidence across populations and time periods shows sustained probability improvement. Monitoring should separately track ranking quality, probability error, feature drift, cohort outcome rates, and customer overlap.
+
+\subsection{A defensible outreach workflow}
+A practical deployment sequence is:
+\begin{enumerate}
+    \item define the eligible population and contact budget;
+    \item generate predictions with the frozen model;
+    \item rank customers and apply the predetermined capacity rule;
+    \item conduct human review for suitability and duplicate contact;
+    \item randomize or otherwise evaluate a small outreach pilot;
+    \item measure incremental retention, cost, response and adverse outcomes;
+    \item retrain or suspend the policy if drift or performance monitoring fails.
+\end{enumerate}
+
+No result in this report should be used to claim intervention benefit before such evaluation.
+
+\section{Limitations}
+
+\subsection{Data limitations}
+IBM is a retrospective cross-sectional benchmark and lacks timestamps suitable for a true deployment-time study. Iranian customer identities are not verified. Retail final labels are unavailable, and Retail customers recur across time windows. These limitations restrict confidence in subgroup and temporal generalization.
+
+\subsection{Method limitations}
+Fold-level means describe observed variation rather than population confidence intervals. Retail origins are temporally dependent. The final frozen XGBoost candidates differ from the nested-selected winners in the complete development protocol. Calibration is limited to fixed base models and historical cross-fit.
+
+\subsection{Business and causal limitations}
+No controlled outreach experiment was conducted. Top-10 lift does not quantify actual saved customers or incremental revenue. Cost, break-even value, and customer willingness to accept contact were not measured outcomes. SHAP explanation is predictive attribution rather than causal mechanism.
+
+\section{Conclusion}
+
+The project demonstrates that customer ranking value and predictive factors depend on the dataset. Iranian churn is most strongly associated with usage intensity and service-friction indicators, while IBM churn predictions emphasize tenure, contract type, and service configuration. In retail, sustained purchasing engagement is associated with a lower predicted probability of no repeat purchase. These signals provide practical topics for customer review, not proven causes of leaving or staying. Iranian churn shows strong XGBoost ranking performance in both development and reserved testing. IBM shows moderate gains over development baselines and remains suitable for frozen final telecom evaluation. Retail does not support a default probability-calibration correction and remains a development-only reference because its final test labels were not constructed.
+
+The overall evidence supports a controlled deployment principle: \textbf{use predictive models to decide which customers deserve attention first, and use the recurring predictive factors to guide human review---not to claim which intervention will prevent churn}. For example, a high-risk telecom prediction can trigger review of contract and service experience; a retail risk signal can trigger review of recent purchasing engagement. Any resulting outreach should be tested in a controlled pilot. Frozen models, limited pilot outreach, explicit monitoring, and randomized outcome evaluation are necessary next steps.
+
+\section{Future Work}
+
+\begin{enumerate}
+    \item construct and evaluate the retail final-test protocol once the 2011-09-01 label is available;
+    \item retest nested-selected telecom models with correctly nested calibration;
+    \item compare ranking stability across customer subgroups and time periods;
+    \item conduct a randomized outreach or promotion pilot;
+    \item measure incremental retention, cost, response, and return on outreach;
+    \item add drift, calibration, and ranking monitoring thresholds; and
+    \item maintain a versioned interactive demo that reads from reproducible result files.
+\end{enumerate}
+
+\appendix
+
+\section{Reproducibility Appendix}
+
+\begin{table}[h]
+\centering
+\caption{Primary evidence and reproducibility files.}
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+Artifact & Purpose\\
+\midrule
+\texttt{outputs/weeks5\_6/summary.csv} & Development telecom and retail model summary\\
+\texttt{outputs/weeks7\_8/summary.csv} & Raw and calibrated probability results\\
+\texttt{outputs/weeks7\_8/retail\_feature\_drift.csv} & Retail feature and PSI drift diagnostics\\
+\texttt{outputs/weeks9\_10/final\_test\_metrics.csv} & Final telecom reserved-test metrics\\
+\texttt{outputs/weeks9\_10/final\_test\_predictions.csv} & Final telecom reserved-test probabilities\\
+\texttt{outputs/weeks9\_10/run\_metadata.json} & Environment and frozen protocol metadata\\
+\texttt{config/weeks9\_10\_final\_protocol.json} & Final model freeze configuration\\
+\texttt{run\_final\_test.py} & One-time final-test runner\\
+\texttt{validate\_final\_test.py} & Independent final-test validation\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\end{document}

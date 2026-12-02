@@ -1,4 +1,4 @@
-"""Reproduce Weeks 5–6 experiments and the TA report without rerunning prior notebooks."""
+"""Run the Weeks 5–6 experiments and build the report."""
 from pathlib import Path
 import sys
 ROOT = Path(__file__).resolve().parent

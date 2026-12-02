@@ -1,4 +1,4 @@
-"""Generate development calibration and drift figures from validated tables."""
+"""Make the Weeks 7–8 calibration and drift figures."""
 from pathlib import Path
 import os
 os.environ.setdefault('MPLCONFIGDIR','/tmp/retention-matplotlib')

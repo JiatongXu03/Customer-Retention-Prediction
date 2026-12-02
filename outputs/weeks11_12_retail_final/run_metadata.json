@@ -1,0 +1,27 @@
+{
+  "test_cutoff": "2011-09-01",
+  "label_window_end_exclusive": "2011-11-30T00:00:00",
+  "source_data_end": "2011-12-09T12:50:00",
+  "frozen_model": "Logistic Regression (raw)",
+  "train_cutoffs": [
+    "2010-06-01",
+    "2010-09-01",
+    "2010-12-01",
+    "2011-03-01",
+    "2011-06-01"
+  ],
+  "retail_final_test_evaluated": true,
+  "test_selection_repeated": false,
+  "development_snapshots_reproduced": true,
+  "python": "3.13.18",
+  "sklearn": "1.9.1",
+  "pandas": "3.0.5",
+  "numpy": "2.5.3",
+  "input_sha256": {
+    "config/study_design.json": "c14a00c101ec6429737cabae6976902c51ea0553fdb045fdb12ba0ae01ecf5f2",
+    "data/processed/retail_valid_purchases.csv.gz": "3a533e9032a315f143c3f45f2be458c273966590011a82d7a0ea50edbf2a19c2",
+    "data/processed/retail_development_snapshots.csv.gz": "328c9a38c0d1a1b14b3077000ae84c1ac90d87b0a34c5e3014462f804809051c",
+    "src/baseline_utils.py": "fdf6bf8f462e1f0217ad64904058454d479423680db941bf939dbd2440b1bc00",
+    "src/retail_final_test.py": "6e2169f917bf6c0013f1036a4daa286c82dae42cfdc0b24caa52da7752a9a6af"
+  }
+}

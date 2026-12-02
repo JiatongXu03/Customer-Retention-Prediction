@@ -1,23 +1,53 @@
 {
-  "config": {
-    "budgets": [
-      0.05,
-      0.1,
-      0.2,
-      0.3,
-      0.5
-    ],
-    "methods": [
-      "raw",
-      "sigmoid",
-      "isotonic"
-    ],
-    "tie_policy": "Probability descending, row_id ascending using stable sort",
-    "evaluation": "Development validation predictions only, report all methods and budgets",
-    "final_tests": "Reserved and unused",
-    "economic_policy": "Scenario assumptions only, no measured intervention effects"
+  "seed": 5920,
+  "python": "3.12.2",
+  "sklearn": "1.4.1.post1",
+  "xgboost": "3.0.5",
+  "numpy": "1.26.4",
+  "pandas": "2.2.1",
+  "final_test_evaluated": true,
+  "retail_final_test_evaluated": false,
+  "test_selection_repeated": false,
+  "protocol": {
+    "seed": 5920,
+    "selection_policy": "Frozen after development validation; no test-set model selection",
+    "telecom": {
+      "ibm": {
+        "model": "XGBoost",
+        "candidate": 0,
+        "probability_mode": "raw"
+      },
+      "iranian": {
+        "model": "XGBoost",
+        "candidate": 3,
+        "probability_mode": "raw"
+      }
+    },
+    "retail": {
+      "model": "Logistic Regression",
+      "probability_mode": "raw",
+      "final_test_evaluation": false,
+      "reason": "Reserved 2011-09-01 retail label is unavailable"
+    },
+    "final_test_policy": "Train once on all development rows, evaluate once on each telecom reserved test split",
+    "metrics": [
+      "roc_auc",
+      "average_precision",
+      "brier",
+      "log_loss",
+      "precision_top10",
+      "recall_top10",
+      "lift_top10"
+    ]
   },
-  "source_sha256": "685c7d6fc4c0d5efc82714cc6b921ff84e110622470ff04b737b3cf17070d22d",
-  "rows": 420,
-  "prediction_rows": 122838
+  "input_sha256": {
+    "config/study_design.json": "c14a00c101ec6429737cabae6976902c51ea0553fdb045fdb12ba0ae01ecf5f2",
+    "config/weeks5_6_experiment.json": "da63a20f4c954fa2c5569b65e2c5f737580b6f9cefef06616c9e5339bcc8a565",
+    "config/weeks9_10_final_protocol.json": "713f8b859b83d663552ddcd489333a474360100b17908b6879e0cec6368a8f55",
+    "data/raw/ibm_telco.csv": "16320c9c1ec72448db59aa0a26a0b95401046bef5d02fd3aeb906448e3055e91",
+    "data/raw/iranian_churn.csv": "90d5fb6bd1630cd4de4b4d28fcf8b4cb92a8f6ab7484605b0799d47386f7dbe1",
+    "outputs/tables/ibm_split_assignments.csv": "62ff952ec9d5d3ba9e25b043f9a402e55d3cbc6dc46c793e0f5f7799eaa11737",
+    "outputs/tables/iranian_split_assignments.csv": "95b44460522b00acf75807aa61541835061c0d818b174266c1a7a084e8497116",
+    "src/final_test.py": "498a9e501a6eb066fdfe275f8d8feded2fdd66bc271effc705bfdd9e970d3438"
+  }
 }

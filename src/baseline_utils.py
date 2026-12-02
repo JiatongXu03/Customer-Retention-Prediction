@@ -1,4 +1,4 @@
-"""First-stage baselines. No final-test evaluation and no hyperparameter search."""
+"""Prior and Logistic Regression baselines."""
 from pathlib import Path
 import json, warnings
 import numpy as np
@@ -55,7 +55,7 @@ def score(y,p,threshold=.5,rankable=True):
     y=np.asarray(y);p=np.asarray(p);pred=(p>=threshold).astype(int)
     tn,fp,fn,tp=confusion_matrix(y,pred,labels=[0,1]).ravel()
     k=max(1,int(np.ceil(.1*len(y))))
-    # Stable seeded tie-breaking; dummy capacity metrics left undefined because it cannot rank.
+    # Seeded tie-breaking; top-10% metrics are undefined for the prior model.
     tie=np.random.default_rng(5920).random(len(y));order=np.lexsort((tie,-p))[:k]
     precision_at=float(y[order].mean()) if rankable else np.nan
     return {'n':len(y),'positive_rate':float(y.mean()),'roc_auc':roc_auc_score(y,p),
@@ -85,7 +85,6 @@ def evaluate_one_split(X,y,train,val,categorical,dataset,fold,groups=None,log_nu
         if name=='Logistic Regression':
             coefs.extend({'dataset':dataset,'fold':str(fold),'feature':f,'coefficient':float(v)}
                          for f,v in zip(model.named_steps['prepare'].get_feature_names_out(),model.named_steps['model'].coef_[0]))
-        # Pipeline is intentionally fitted only on this training partition, never reused across folds.
     return records,predictions,coefs
 
 def telecom_baselines(root):
@@ -129,7 +128,7 @@ def retail_baselines(root,valid):
         all_data=pd.concat([train,val],ignore_index=True)
         X=all_data[RETAIL_FEATURES];y=all_data.churn_proxy_90d.to_numpy()
         ti=np.arange(len(train));vi=np.arange(len(train),len(all_data))
-        # Customers may recur over time: use temporal visibility, not customer-disjoint splits.
+        # Customers can recur across cutoffs, so splits are by time.
         a,b,c=evaluate_one_split(X,y,ti,vi,[],'retail',dates[i],log_numeric=True,
                                row_ids=(all_data.customer_id.astype(str)+'@'+all_data.cutoff).to_numpy())
         rows+=a;preds+=b;coefs+=c
